@@ -25,6 +25,8 @@ export interface Decision {
   decision: string;
   result: string;
   tradeoff: string;
+  /** Optional diagrams shown under the card, in order. */
+  figures?: Array<{ src: string; alt: string }>;
 }
 
 export interface StageTiming {
@@ -77,6 +79,8 @@ export interface Project {
     image: string | DiagramSpec;
     caption: string;
     highlightedPath: string[];
+    /** Optional numbered steps shown under the diagram. */
+    steps?: Array<{ title: string; body: string }>;
   };
   decisions: {
     lede: string;

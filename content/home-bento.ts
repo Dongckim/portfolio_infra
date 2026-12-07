@@ -39,9 +39,9 @@ export const bento: BentoCell[] = [
 
   // Right wing: awards, then the rest by weight.
   { kind: "stat", at: [5, 1, 2, 1], slug: "reality-hack", label: "MIT Reality Hack 2026", value: "Gold Prize", caption: "+ Meta's Best Use of the Wearables Device Access Toolkit" },
-  { kind: "stat", at: [5, 2, 1, 1], slug: "arc", label: "ARC · first live caption", value: "0.41 s", caption: "median, p90 0.46 s" },
+  { kind: "stat", at: [5, 2, 1, 1], slug: "arc", label: "ARC · on-device search", value: "27 MB", caption: "distilled from a 2.2 GB model" },
   { kind: "text", at: [6, 2, 1, 1], slug: "tryl", eyebrow: "Tryl · Founder", claim: "AI try-on, live on the Chrome Web Store." },
-  { kind: "stat", at: [5, 3, 1, 1], slug: "xr-optimization", label: "SM REALIVE", value: "±1–2", caption: "frames of drift across 5 headsets" },
+  { kind: "text", at: [5, 3, 1, 1], slug: "arc", eyebrow: "ARC · CHI 2027 entry", claim: "Ask one question, get the CHI talks that answer it." },
   { kind: "text", at: [6, 3, 1, 1], slug: "cortex-sdk", eyebrow: "CORTEX", claim: "Sends a VLM only the frames worth sending." },
   { kind: "text", at: [5, 4, 1, 1], slug: "securesbu", eyebrow: "SecureSBU", claim: "HIPAA policy answers in Teams, in seconds." },
   { kind: "stat", at: [6, 4, 1, 1], slug: "ape", label: "A.P.E", value: "16 MB", caption: "one Go binary for EC2 and S3" },

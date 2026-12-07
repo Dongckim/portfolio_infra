@@ -75,6 +75,11 @@ function DecisionCard({ d, index }: { d: Decision; index: number }) {
             </div>
           ))}
       </dl>
+      {d.figures?.map((f) => (
+        <figure key={f.src} className="mt-6 overflow-hidden rounded-[20px] border border-border bg-white">
+          <Media src={f.src} alt={f.alt} />
+        </figure>
+      ))}
     </article>
   );
 }
@@ -367,7 +372,7 @@ export default function ProjectPage({ project }: { project: Project }) {
           <DiagramPlaceholder {...architecture.image} highlight={architecture.highlightedPath} />
         )}
         <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+          <ol className={`flex flex-wrap items-center gap-x-2 gap-y-2 text-sm ${architecture.highlightedPath.length ? "" : "hidden"}`}>
             <li className="mr-1 font-semibold text-textSecondary">Critical path</li>
             {architecture.highlightedPath.map((step, i) => (
               <li key={step} className="flex items-center gap-2">
@@ -376,8 +381,19 @@ export default function ProjectPage({ project }: { project: Project }) {
               </li>
             ))}
           </ol>
-          <p className="max-w-md text-sm text-textSecondary lg:text-right">{md(architecture.caption)}</p>
+          <p className="max-w-md text-sm text-textSecondary lg:ml-auto lg:text-right">{md(architecture.caption)}</p>
         </div>
+        {architecture.steps && (
+          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {architecture.steps.map((st, i) => (
+              <li key={st.title} className="rounded-[20px] border border-border bg-background p-6">
+                <p className="font-mono text-[12px] tabular-nums text-textSecondary">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 text-lg font-semibold leading-snug">{st.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-textSecondary">{md(st.body)}</p>
+              </li>
+            ))}
+          </ol>
+        )}
       </Band>
 
       <Band id="decisions" label="Key decisions" lede={decisions.lede} tone={tone("decisions")}>

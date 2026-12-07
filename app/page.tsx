@@ -203,6 +203,10 @@ export default function Home() {
             <h2 className="text-4xl md:text-5xl font-semibold tracking-tight text-textPrimary">Recent News</h2>
             <div className="mt-8 space-y-6 md:space-y-7">
               <article className="grid grid-cols-[6.5rem_1fr] md:grid-cols-[11.5rem_1fr]">
+                <p className="pt-0.5 text-sm font-semibold text-textSecondary">2026.12</p>
+                <p className="border-l border-border pl-6 text-base md:text-lg leading-relaxed text-textPrimary">Submitted <a className="underline decoration-border underline-offset-4 transition-colors hover:text-accent" href="/projects/arc">ARC: Academic Research Compass</a> to the ACM CHI 2027 Digital Experience Competition.</p>
+              </article>
+              <article className="grid grid-cols-[6.5rem_1fr] md:grid-cols-[11.5rem_1fr]">
                 <p className="pt-0.5 text-sm font-semibold text-textSecondary">2026.11</p>
                 <p className="border-l border-border pl-6 text-base md:text-lg leading-relaxed text-textPrimary">Poster accepted at HFES 2027: &ldquo;Smart Glasses for Real-Time Task Support: A Systematic Mapping Review Across Professional Settings.&rdquo;</p>
               </article>

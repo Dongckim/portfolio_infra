@@ -1,6 +1,7 @@
 import type { Project } from "./types";
 
-// Source: github.com/Dongckim/CHI2027-Competition (README, docs/decisions, docs/validation).
+// Source: github.com/Dongckim/CHI2027-Competition (README, docs/decisions, docs/validation)
+// and the owner's pipeline notes (Dec 2026; production model = the 12/05 version).
 export const arc: Project = {
   slug: "arc",
   summary: {
@@ -16,14 +17,14 @@ export const arc: Project = {
     },
     stack: {
       Frontend: ["React 19", "TypeScript", "Vite", "Tailwind v4", "three.js", "PWA service worker"],
+      Search: ["BAAI/bge-m3 (teacher)", "Distilled query encoder, ~27 MB", "Web Worker", "Claude Opus 5.5 + Qwen3-14B + Qwen2.5-7B (build time only)"],
       Data: ["Node build scripts", "ajv JSON Schema", "Python + pdfplumber", "ROR (CC0)"],
       Server: ["Vercel functions", "VAPID Web Push"],
       Realtime: ["Soniox real-time STT + translation"],
-      Testing: ["node --test", "react-test-renderer", "headless Chrome (CDP)"],
     },
     stats: [
-      { value: "87 ms", label: "Plan a full day over all 2,531 papers on a laptop (33 ms on iPhone)" },
-      { value: "0.41 s", label: "Median time to the first live caption (p90 0.46 s)" },
+      { value: "2.2 GB → 27 MB", label: "Search model distilled to run inside the phone's browser" },
+      { value: "15,484", label: "Quoted sentences checked word for word against their abstracts" },
       { value: "1,444", label: "Room pairs with a step-free wheelchair route" },
     ],
     video: "https://youtu.be/yqyV2Qx1Q6I",
@@ -31,65 +32,91 @@ export const arc: Project = {
     media: [
       { src: "/arc-app-screens.webp", alt: "The shipped app: ask one question, see why each talk is there, find your research neighbourhood, share it by QR code" },
       {
-        src: "/arc-ui-final.webp",
-        alt: "Final UI design in Figma (Nov 2026)",
+        src: "/arc-figma-start.webp",
+        alt: "Figma wireframes (v8): the first screen, the two guides and the question box",
         title: "Designed in Figma first",
-        body: "Onboarding, your research neighbourhood, the Arc map and a talk with live Q&A, designed before they were built.",
+        body: "Every screen was wireframed before it was built. A word or a full question both work, and a word opens a topic with suggested questions.",
+      },
+      {
+        src: "/arc-figma-mixes.webp",
+        alt: "Figma wireframes (v8): three of the four mixes",
+        title: "One question, four mixes",
+        body: "Talks are grouped by how they relate to your question. They shipped as Closest, In another setting, Another lens and Wildcard.",
       },
     ],
   },
 
   context: {
-    lede: "CHI attendees face 2,782 programme items in a venue they have never walked.",
+    lede: "Researchers come to CHI with a question, and the programme has 2,782 items in five days.",
     problem:
-      "The official programme is a list, not a plan, and its venue maps are oblique drawings with no scale. " +
-      "Attendees need a personal schedule that accounts for walking time, with captions and step-free routes built in.",
+      "The programme is organised by session, so a keyword search misses papers that use other words, and a schedule app does not say what a talk found. " +
+      "There were no user queries or relevance labels to learn from, and the question should never leave the phone.",
     myScope:
-      "I built the data pipeline, the JSON contracts, the on-device planner, wayfinding, live captions and the React PWA. " +
-      "Eunbi Cho leads design and Wonjune Lee owns the recommendation model, which the app stands in for with an on-device TF-IDF baseline until it lands.",
+      "I designed the data pipeline and the on-device search, and built the React PWA, the planner and venue wayfinding. " +
+      "Wonjune Lee trained and distilled the search model, and Eunbi Cho led design.",
   },
 
   architecture: {
-    lede: "The programme is compiled at build time, and everything personal runs on the phone, so no account and no user data on a server.",
+    lede: "LLMs read the programme once at build time. On the phone, a small encoder and a vote among the nearest papers do the rest, so the question never leaves the device.",
     image: {
-      description: "Build-time data pipeline + on-device planning + direct-to-provider captions",
+      description: "Build time, training, and what runs on the phone",
       components: [
-        { label: "CHI Programme Feed", position: { x: 5, y: 35 } },
-        { label: "Build Pipeline (validate + chunk)", position: { x: 24, y: 35 } },
-        { label: "ROR Institution Cache", position: { x: 24, y: 75 } },
-        { label: "CCIB Floorplan Venue Graph", position: { x: 46, y: 80 } },
-        { label: "On-device Recommender (TF-IDF)", position: { x: 46, y: 35 } },
-        { label: "Day Planner (weighted-interval DP)", position: { x: 68, y: 35 } },
-        { label: "React PWA + Service Worker", position: { x: 90, y: 55 } },
-        { label: "Vercel Functions (key, push)", position: { x: 68, y: 80 } },
-        { label: "Soniox Realtime STT", position: { x: 90, y: 90 } },
+        { label: "CHI Programme Feed", position: { x: 6, y: 50 } },
+        { label: "1. Neighbourhoods", position: { x: 22, y: 20 } },
+        { label: "2. Topic bundles", position: { x: 22, y: 50 } },
+        { label: "3. Questions + quotes", position: { x: 22, y: 80 } },
+        { label: "bge-m3 teacher", position: { x: 44, y: 35 } },
+        { label: "Query encoder (~27 MB)", position: { x: 44, y: 70 } },
+        { label: "Encode in a Web Worker", position: { x: 64, y: 50 } },
+        { label: "Nearest papers", position: { x: 78, y: 25 } },
+        { label: "Papers vote", position: { x: 78, y: 75 } },
+        { label: "Four mixes", position: { x: 93, y: 50 } },
       ],
       connections: [
         { from: 0, to: 1 },
-        { from: 2, to: 1 },
-        { from: 1, to: 4, label: "app-data chunks" },
-        { from: 4, to: 5 },
-        { from: 3, to: 5, label: "walk times" },
+        { from: 0, to: 2 },
+        { from: 0, to: 3 },
+        { from: 3, to: 4, label: "question–paper pairs" },
+        { from: 4, to: 5, label: "distil" },
         { from: 5, to: 6 },
-        { from: 3, to: 6, label: "directions" },
         { from: 6, to: 7 },
-        { from: 6, to: 8, label: "direct WebSocket" },
-        { from: 0, to: 6, label: "change polling" },
+        { from: 7, to: 8 },
+        { from: 1, to: 8 },
+        { from: 2, to: 8 },
+        { from: 8, to: 9 },
+      ],
+      groups: [
+        { label: "Build time", members: [1, 2, 3] },
+        { label: "Training", members: [4, 5] },
+        { label: "On the phone", members: [6, 7, 8, 9] },
       ],
     },
     caption:
-      "Audio for captions goes from the phone straight to Soniox with a short-lived key from a Vercel function, so it never passes through ARC's server.",
-    highlightedPath: [
-      "CHI Programme Feed",
-      "Build Pipeline (validate + chunk)",
-      "On-device Recommender (TF-IDF)",
-      "Day Planner (weighted-interval DP)",
-      "React PWA + Service Worker",
+      "LLMs (Claude Opus 5.5, Qwen3-14B, Qwen2.5-7B-Instruct) run only at build time. The question goes to a server only for the optional AI note, which Claude writes and does not store.",
+    // Empty: every step matters here, so nothing is dimmed and the critical-path row is hidden.
+    highlightedPath: [],
+    steps: [
+      {
+        title: "Sort papers into neighbourhoods",
+        body: "Each paper gets a research area from its session first, then its author keywords. An LLM decides only when the two disagree.",
+      },
+      {
+        title: "Bundle papers by topic",
+        body: "Papers are embedded and clustered with their nearest neighbours, and an LLM gives each bundle a name people can read.",
+      },
+      {
+        title: "Write questions with evidence",
+        body: "For each paper, the question it answers, with the sentence from its abstract that backs it. All 15,484 quotes were checked against the abstracts, so no AI-written sentence gets in.",
+      },
+      {
+        title: "Answer on the phone",
+        body: "bge-m3, fine-tuned on these question–paper pairs, is distilled into a ~27 MB query encoder. A Web Worker encodes the question, the nearest papers vote on its neighbourhood and bundle, and the talks split into four mixes: Closest, In another setting, Another lens and Wildcard.",
+      },
     ],
   },
 
   decisions: {
-    lede: "Each decision is written up with the alternatives that lost, and each one was settled by data from four years of CHI feeds.",
+    lede: "Each decision was settled with data from four years of CHI feeds and written up in the repo with the options that lost.",
     items: [
       {
         title: "Treat feed times as venue wall-clock time",
@@ -125,60 +152,64 @@ export const arc: Project = {
         decision: "Extract the floorplan vectors with pdfplumber (0.4163 m per point) and add only human-written labels on top.",
         result: "Dimensions within 2.4%, hand-checked segments within 1 m (5 / 5), and the planner and directions use the same numbers.",
         tradeoff: "The data has no stairs, some corridors are estimated, and walking speeds are assumed rather than measured on site.",
+        figures: [
+          {
+            src: "/arc-venue-strip.webp",
+            alt: "From the official map to the app: the CHI feed's oblique P1 drawing, ARC's top-down venue graph in metres, and a talk page showing a 5 min walk",
+          },
+          {
+            src: "/arc-venue-method.webp",
+            alt: "How walking distance is computed: CCIB level P1 drawn from ARC's venue data, with the shortest route from Room 117 to Room 134 (141 m)",
+          },
+        ],
       },
     ],
   },
 
   measurement: {
-    lede: "Splitting the app data cut the first screen from 2.02 MB to 402 KB gzip, and every feature has a measured budget.",
-    headline: { label: "First-screen data, gzip", before: "2.02 MB", after: "402 KB" },
+    lede: "Distillation took the search model from 2,288 MB on a GPU server to about 27 MB in the phone's browser.",
+    headline: { label: "Search model size", before: "2,288 MB", after: "~27 MB" },
     method: {
-      network: "TODO: network profile for the first-screen measurement",
-      samples: "TODO: runs per measurement",
-      p50: "TODO: p50",
-      p95: "TODO: p95",
+      network: "TODO: not applicable",
+      samples: "TODO: not applicable",
+      p50: "TODO: query latency p50 for the 12/05 model",
+      p95: "TODO: query latency p95 for the 12/05 model",
     },
-    before: [{ stage: "First-screen data", ms: "TODO: load time" }],
-    after: [{ stage: "First-screen data", ms: "TODO: load time" }],
+    before: [],
+    after: [],
   },
 
   reliability: {
-    lede: "The data build is deterministic and contract-checked, and every screen has a headless-browser check.",
+    lede: "The data build is deterministic and contract-checked, and nothing the AI writes reaches the screen without its source sentence.",
     bullets: [
-      "**107 / 107 tests** passing with `node --test` in the last recorded run, plus `contracts:check` 5 / 5, which verifies every quoted span matches its abstract exactly.",
+      "**15,484 / 15,484** quoted sentences match their abstracts word for word; a card whose quote does not match is dropped at build time.",
       "**Deterministic builds**: 5 / 5 identical hashes from the same feed.",
-      "Headless Chrome checks for directions, entry, programme revisions, offline mode and QA.",
-      "Vercel functions return 405 / 429 / 502 with reasons, and push endpoints only accept known push services.",
+      "**107 / 107 tests** pass with `node --test`, plus `contracts:check` 5 / 5.",
+      "Headless Chrome checks for directions, entry, programme revisions, offline mode and Q&A.",
       "The app polls the programme version about once a minute while visible and diffs changes against your saved stops.",
     ],
     details: [
-      "**Planner**: 50 recs 0.2 ms, 200 recs 1.1 ms, all 2,531 papers 87 ms on an M2 laptop; 0.2 / 0.6 / 33.4 ms in iPhone Safari (iOS 26.6.1); hard cases 10 / 10",
-      "**Captions**: synthetic 25 s English clip; first text 0.41 s median (p90 0.46 s); translation 0.48 s after the source is final (p90 0.57 s); $0.12 per hour",
+      "**Planner**: all 2,531 papers in 87 ms on an M2 laptop and 33.4 ms in iPhone Safari (iOS 26.6.1); hard cases 10 / 10",
       "**Venue**: route computation 0.14 ms; wheelchair routes for all 1,444 room pairs with 0 escalators; median walk 3 min, wheelchair 4 min",
-      "**3D directions**: frame p95 16.8 ms in headless Chrome at 4× CPU throttle",
-      "**Search**: \"CMU\" in 68–76 ms (headless, 4× CPU), 109 talks returned",
+      "**Captions**: first text 0.41 s median (p90 0.46 s) on a synthetic 25 s English clip; $0.12 per hour",
       "**Data**: 1,591 / 1,702 = 93.5% of CHI 2026 papers have a time and room",
     ],
   },
 
   limits: {
-    lede: "ARC is a submitted entry to the CHI 2027 Digital Experience Competition (chidigitalexperience.org): the core works, and the remaining gaps are written down.",
+    lede: "The core works on the CHI 2026 programme; these gaps remain before CHI 2027.",
     items: [
       {
-        today: "The real recommender has not landed, so an on-device TF-IDF baseline stands in for it.",
-        atScale: "Swap in the recommender behind `/api/recommend`; the RecommendRequest / Response 0.1.0 contract is already drafted.",
+        today: "Search is evaluated on synthetic questions, not real ones.",
+        atScale: "Re-evaluate on real questions from researchers who volunteer them in user studies.",
       },
       {
         today: "Walking times are assumed, not measured on site, and the venue graph has no stairs.",
-        atScale: "Measure walks on site and rebuild the graph from the Pittsburgh 2027 floorplan, which is still needed.",
+        atScale: "Measure walks on site and rebuild the graph from the Pittsburgh 2027 floorplan.",
       },
       {
         today: "Search and 3D directions have not been checked on real phones, and Samsung Internet is untested.",
         atScale: "Run the same budgets on real devices, including Samsung Internet.",
-      },
-      {
-        today: "Rate limits live in memory, so each function instance counts separately.",
-        atScale: "Move to the host's own rate limiting once a host is chosen; the Soniox spending limit stays the hard daily cap for captions.",
       },
     ],
   },

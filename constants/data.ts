@@ -29,8 +29,8 @@ export const projects: Project[] = [
   {
     id: "arc",
     title: "ARC: Academic Research Compass",
-    description: "A CHI 2027 companion that turns 2,600+ papers into a walkable personal day, with an on-device planner, step-free directions and live captions.",
-    tags: ["React", "TypeScript", "PWA", "Vercel", "Accessibility"],
+    description: "A CHI 2027 companion: ask one question, and a 27 MB search model on the phone finds the talks that answer it, then plans a walkable day with step-free directions.",
+    tags: ["On-device ML", "React", "TypeScript", "PWA", "Accessibility"],
     icon: Compass,
     colSpan: 1,
   },
