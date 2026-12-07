@@ -4,15 +4,15 @@ import type { Project } from "./types";
 export const arc: Project = {
   slug: "arc",
   summary: {
-    eyebrow: "Ongoing · CHI 2027 Digital Experience Competition entry",
+    eyebrow: "CHI 2027 Digital Experience Competition entry",
     title: "ARC: Academic Research Compass",
     tagline: "Turns 2,600+ CHI papers, posters and demos into a day you can actually walk.",
     role: "Engineering lead",
     team: "3-person team",
-    duration: "Oct 2026 – ongoing (submission due Dec 4, 2026)",
+    duration: "Oct – Dec 2026 (submitted Dec 4, 2026)",
     links: {
       repo: "https://github.com/Dongckim/CHI2027-Competition",
-      demo: "https://arc-seven-wheat.vercel.app",
+      demo: "https://arc2027.com",
     },
     stack: {
       Frontend: ["React 19", "TypeScript", "Vite", "Tailwind v4", "three.js", "PWA service worker"],
@@ -26,9 +26,16 @@ export const arc: Project = {
       { value: "0.41 s", label: "Median time to the first live caption (p90 0.46 s)" },
       { value: "1,444", label: "Room pairs with a step-free wheelchair route" },
     ],
+    video: "https://youtu.be/yqyV2Qx1Q6I",
     thumbnail: "/arc-emblem.jpg",
     media: [
-      { src: "/arc-ui-final.webp", alt: "Final UI design in Figma (Nov 2026): onboarding, your research neighborhood, the Arc map and a talk with live Q&A" },
+      { src: "/arc-app-screens.webp", alt: "The shipped app: ask one question, see why each talk is there, find your research neighbourhood, share it by QR code" },
+      {
+        src: "/arc-ui-final.webp",
+        alt: "Final UI design in Figma (Nov 2026)",
+        title: "Designed in Figma first",
+        body: "Onboarding, your research neighbourhood, the Arc map and a talk with live Q&A, designed before they were built.",
+      },
     ],
   },
 
@@ -155,7 +162,7 @@ export const arc: Project = {
   },
 
   limits: {
-    lede: "ARC is an ongoing entry for the CHI 2027 Digital Experience Competition (chidigitalexperience.org): the core works, and the remaining gaps are written down.",
+    lede: "ARC is a submitted entry to the CHI 2027 Digital Experience Competition (chidigitalexperience.org): the core works, and the remaining gaps are written down.",
     items: [
       {
         today: "The real recommender has not landed, so an on-device TF-IDF baseline stands in for it.",
